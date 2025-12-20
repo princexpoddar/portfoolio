@@ -1,5 +1,6 @@
 import React from 'react';  
 import "./index.css";
+import {Home,About,Contact,Projects} from './index.js';
 import {Routes,Route,BrowserRouter as Router} from 'react-router-dom';
 import Navbar from './components/Navbar';
 
@@ -9,10 +10,10 @@ const App = () => {
             <Router>
                 <Navbar/>
                 <Routes>
-                    <Route path="/" element={<div>Home</div>} />
-                    <Route path="/about" element={<div>About</div>} />
-                    <Route path="/contact" element={<div>Contact</div>} />
-                    <Route path="/projects" element={<div>Projects</div>} />
+                    <Route path="/" element={<Home/>} />
+                    <Route path="/about" element={<About/>} />
+                    <Route path="/contact" element={<Contact/>} />
+                    <Route path="/projects" element={<Projects/>} />
                 </Routes>
             </Router>
         </main>
