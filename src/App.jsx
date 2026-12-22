@@ -1,22 +1,32 @@
-import React from 'react';  
-import "./index.css";
-import {Home,About,Contact,Projects} from './index.js';
-import {Routes,Route,BrowserRouter as Router} from 'react-router-dom';
-import Navbar from './components/Navbar';
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import Home from "./pages/Home";
+import CaseStudy from "./pages/CaseStudy";
 
-const App = () => {
-    return (
-        <main className="bg-slate-50">
-            <Router>
-                <Navbar/>
-                <Routes>
-                    <Route path="/" element={<Home/>} />
-                    <Route path="/about" element={<About/>} />
-                    <Route path="/contact" element={<Contact/>} />
-                    <Route path="/projects" element={<Projects/>} />
-                </Routes>
-            </Router>
-        </main>
-    );
+// Old page addresses now point at sections of the one-page site.
+const REDIRECTS = {
+  "/projects": "/#work",
+  "/about": "/#about",
+  "/stack": "/#about",
+  "/contact": "/#contact",
+};
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <a
+        href="#main"
+        className="sr-only z-50 rounded-lg bg-ink px-4 py-2 text-sm font-medium text-paper focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
+      >
+        Skip to content
+      </a>
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/work/:id" element={<CaseStudy />} />
+        {Object.entries(REDIRECTS).map(([from, to]) => (
+          <Route key={from} path={from} element={<Navigate to={to} replace />} />
+        ))}
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </BrowserRouter>
+  );
 }
-export default App;

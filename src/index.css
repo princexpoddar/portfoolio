@@ -1,1 +1,118 @@
-@import "tailwindcss" ;
+@import "tailwindcss";
+
+/* Survey sheet: cool map paper, ink type, one orange mark. */
+@theme {
+  --font-sans: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Newsreader", Georgia, "Times New Roman", serif;
+
+  --color-paper: #f2f3ef;
+  --color-sheet: #fbfbf9;
+  --color-raised: #e7e8e3;
+  --color-ink: #14181c;
+  --color-ink-2: #4a525a;
+  --color-ink-3: #626a72;
+  --color-line: rgb(20 24 28 / 0.1);
+  --color-line-strong: rgb(20 24 28 / 0.16);
+
+  --color-orange: #e5481c;
+  --color-orange-ink: #b93a12;
+
+  --color-night: #101315;
+  --color-night-1: #eceee9;
+  --color-night-2: #a3a9a6;
+  --color-night-3: #8a918e;
+  --color-night-line: rgb(236 238 233 / 0.1);
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  body {
+    margin: 0;
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background: rgb(229 72 28 / 0.18);
+    color: var(--color-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  .on-night :focus-visible {
+    outline-color: var(--color-night-1);
+  }
+
+  section[id] {
+    scroll-margin-top: 80px;
+  }
+}
+
+@layer utilities {
+  .figure {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* The scan line: the site's one signature, drawn under a hovered row or link. */
+  .scanline {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 2px;
+    background: var(--color-orange);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 360ms var(--ease-out);
+  }
+
+  .group:hover .scanline,
+  .group:focus-visible .scanline,
+  .scanline[data-on="true"] {
+    transform: scaleX(1);
+  }
+
+  /* One entrance on load: a short fade and rise, staggered. */
+  .rise {
+    animation: rise 480ms var(--ease-out) both;
+    animation-delay: calc(var(--i, 0) * 60ms + 80ms);
+  }
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .rise {
+      animation: none;
+    }
+    .scanline {
+      transition: none;
+    }
+  }
+}
