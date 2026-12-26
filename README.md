@@ -1,5 +1,7 @@
 # Prabal Poddar, portfolio
 
+Live at https://prabal-poddar.vercel.app
+
 Personal site of Prabal Poddar, software engineer and designer, built as a 3D room you can walk around. Things in the room open the pages: the armchair has a letter about me, the cork board has experience, the printer prints the résumé, and the computer on the desk is a working desktop with the projects on it.
 
 - `/` is the room. `/about`, `/experience`, `/toolkit`, `/awards`, `/resume`, `/contact`, `/archery`, `/window` and `/clock` go straight to a thing in it.
@@ -18,7 +20,7 @@ You see it through your own eyes. Drag to look, walk with W A S D or click the f
 
 Bounced light is baked in the browser with three's `LightProbeGrid` whenever the light changes. Every sound is made with Web Audio, so there are no audio files. Sound starts after the first click, and the button at the top mutes it.
 
-Furniture models and surface textures are CC0, listed in [public/room/CREDITS.md](public/room/CREDITS.md). The rest is modelled in code.
+Furniture models and surface textures are CC0, listed in [public/room/CREDITS.md](public/room/CREDITS.md). The rest is modelled in code. The live site loads those files from jsDelivr's copy of this repo, with its own copy as the backup. After changing anything in `public/room`, push it and update the commit in `MIRROR` in `src/room/assets.js`.
 
 ## The desktop
 

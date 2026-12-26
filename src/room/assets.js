@@ -27,9 +27,47 @@ const MODELS = {
 };
 const TEXTURES = ["floor-color", "floor-normal", "floor-arm", "walnut-color", "walnut-normal", "oak-color", "oak-normal", "plaster-color", "plaster-normal", "linen-color", "linen-normal", "wool-color", "wool-normal", "screen-day", "screen-night"];
 
+// Vercel's downloads often froze halfway when tested from India, so the live site takes these files from
+// jsDelivr's copy of this repo. Move the commit forward when files in public/room change.
+const MIRROR = "https://cdn.jsdelivr.net/gh/princexpoddar/portfoolio@bbb796f9379b21f617d1f37ce3a998416b139577/public";
+// A download that goes quiet for this long is started again from the other host.
+const QUIET = 3000;
+const TRIES = 5;
+async function download(path) {
+  for (let attempt = 1; ; attempt++) {
+    const stop = new AbortController();
+    let timer = setTimeout(() => stop.abort(), QUIET);
+    try {
+      const url = Boolean(attempt % 2) === import.meta.env.PROD ? MIRROR + path : path;
+      const response = await fetch(url, { signal: stop.signal });
+      if (!response.ok) throw new Error(`${url}: ${response.status}`);
+      const parts = [];
+      const reader = response.body.getReader();
+      for (;;) {
+        const { done, value } = await reader.read();
+        clearTimeout(timer);
+        if (done) return new Blob(parts);
+        parts.push(value);
+        timer = setTimeout(() => stop.abort(), QUIET);
+      }
+    } catch (e) {
+      clearTimeout(timer);
+      if (attempt === TRIES) throw e;
+    }
+  }
+}
+async function loadTexture(name) {
+  const at = URL.createObjectURL(await download(`/room/textures/${name}`));
+  try {
+    return await new THREE.TextureLoader().loadAsync(at);
+  } finally {
+    URL.revokeObjectURL(at);
+  }
+}
+
 // What metal and glass reflect, made ahead of time by scripts/reflections.html.
 async function loadReflections() {
-  const { image } = await new THREE.TextureLoader().loadAsync("/room/textures/reflections.png");
+  const { image } = await loadTexture("reflections.png");
   const { width, height } = image;
   const pen = new OffscreenCanvas(width, height).getContext("2d");
   pen.drawImage(image, 0, 0);
@@ -43,7 +81,6 @@ async function loadReflections() {
 
 export async function loadAssets(onProgress) {
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-  const images = new THREE.TextureLoader();
   const total = Object.keys(MODELS).length + TEXTURES.length + 1;
   let done = 0;
   const count = (x) => {
@@ -56,7 +93,7 @@ export async function loadAssets(onProgress) {
   await Promise.all([
     loadReflections().then((t) => (reflections = count(t))),
     ...Object.entries(MODELS).map(async ([name, file]) => {
-      const { scene, animations } = count(await loader.loadAsync(`/room/models/${file}.glb`));
+      const { scene, animations } = count(await loader.parseAsync(await (await download(`/room/models/${file}.glb`)).arrayBuffer(), ""));
       scene.traverse((o) => {
         if (!o.isMesh) return;
         if (o.material.isMeshPhysicalMaterial) {
@@ -71,7 +108,7 @@ export async function loadAssets(onProgress) {
       models[name] = { scene, animations };
     }),
     ...TEXTURES.map(async (name) => {
-      const t = count(await images.loadAsync(`/room/textures/${name}.webp`));
+      const t = count(await loadTexture(`${name}.webp`));
       t.wrapS = t.wrapT = THREE.RepeatWrapping;
       t.anisotropy = 8;
       if (!name.includes("normal") && !name.includes("arm")) t.colorSpace = THREE.SRGBColorSpace;
