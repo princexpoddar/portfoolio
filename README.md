@@ -1,21 +1,43 @@
 # Prabal Poddar, portfolio
 
-Personal site of Prabal Poddar, software engineer and designer. One scrolling page (work, experience, recognition, about, contact) plus a case study page for each project at `/work/:id`.
+Personal site of Prabal Poddar, software engineer and designer, built as a 3D room you can walk around. Things in the room open the pages: the armchair has a letter about me, the cork board has experience, the printer prints the résumé, and the computer on the desk is a working desktop with the projects on it.
 
-The hero is a 3D block of terrain rendered in three.js. The same ground is coloured four ways, as four satellite sensors would see it: optical, SAR, multispectral and ViT patch tokens. An orange scan line sweeps between them. Hover moves the line and a horizontal drag turns the block. It is the idea behind SABER, cross-sensor retrieval, drawn as one object.
+- `/` is the room. `/about`, `/experience`, `/toolkit`, `/awards`, `/resume`, `/contact`, `/archery`, `/window` and `/clock` go straight to a thing in it.
+- `/desktop` is the computer. Every window has its own address, such as `/desktop/projects`. On phones it becomes a home screen with full-screen pages.
+- `/simple` is the same content as a plain scrolling page.
+- `/resume/print` is a printable résumé built from the site's own data.
+
+## The room
+
+You see it through your own eyes. Drag to look, walk with W A S D or click the floor, and press E to use what's in front of you. The Contents button (or M) opens a notebook with every page and a floor plan. The cube button shows the whole room from above.
+
+- Using the computer flies the camera into the screen, and the desktop takes over from there. "Leave the desk", Esc or the browser's Back gets you up again. The room stops drawing while the desktop is open.
+- The target by the wall is an archery game: five arrows, hold to draw, let go to shoot. A weak pull drops short, and holding too long gets shaky.
+- The alarm clock runs on Gwalior time, and so do the sun, the sky and the light in the room. The slider at the window or the clock moves them.
+- The record player, the lamps, the fire and the cat are there to be played with.
+
+Bounced light is baked in the browser with three's `LightProbeGrid` whenever the light changes. Every sound is made with Web Audio, so there are no audio files. Sound starts after the first click, and the button at the top mutes it.
+
+Furniture models and surface textures are CC0, listed in [public/room/CREDITS.md](public/room/CREDITS.md). The rest is modelled in code.
+
+## The desktop
+
+Windows drag, resize and snap to the screen edges; the Arrange button does the same without dragging. Ctrl K searches, F6 moves between windows. The wallpaper is a small 3D studio lit by the same clock.
+
+There is a paper ball and a bin to throw it in. Open windows are solid, so it bounces off them, and a basket off a window counts double.
 
 ## Stack
 
 - React 19 and React Router 7, built with Vite 7
 - Tailwind CSS 4, with design tokens in `src/index.css`
-- three.js for the hero, loaded lazily in its own chunk
-- Geist for text, Newsreader for headlines (Google Fonts)
+- three.js for the room and the studio, loaded lazily in its own chunk
+- Geist for text, Newsreader for headlines, Caveat for handwriting (Google Fonts)
 
 ## Editing content
 
-Everything on the site comes from `src/data/portfolioData.js`: the intro, projects and their case studies, experience, recognition and the toolkit. Components never need to change for a content edit.
+The intro, projects, experience, recognition and toolkit come from `src/data/portfolioData.js`. The project demos have their own text in `src/desktop/demos.jsx`.
 
-- To show a Résumé link, put the PDF in `public/` and set `person.resumeUrl` to its path, for example `"/resume.pdf"`.
+- To use your own résumé file, put the PDF in `public/` and set `person.resumeUrl` to its path, for example `"/resume.pdf"`.
 - Each project's `figures` are the numbers shown on the home page and its case study. The first one is drawn in the accent colour.
 
 ## Design system
@@ -26,10 +48,10 @@ Everything on the site comes from `src/data/portfolioData.js`: the intro, projec
 | Sheet, raised cards | `#fbfbf9` |
 | Ink, primary text | `#14181c` |
 | Secondary and muted text | `#4a525a`, `#626a72` |
-| Orange, the scan line | `#e5481c` (as text: `#b93a12`) |
+| Orange, the accent | `#e5481c` (as text: `#b93a12`) |
 | Night, the contact band | `#101315` |
 
-Rich colour appears only inside the terrain. Everywhere else the orange scan line is the one signature: it marks the current section in the navigation and runs under a link or project row on hover.
+Rich colour stays in the studio and the icons. In the interface, orange is the only accent.
 
 ## Development
 
@@ -45,21 +67,47 @@ npm run preview
 
 ```
 src/
-├── components/
+├── desktop/
+│   ├── Desktop.jsx          # Icons, windows, addresses, shortcuts
+│   ├── Window.jsx           # Drag, resize, snap, minimise
+│   ├── windows.js           # Window state
+│   ├── Sky.jsx, daylight.js # Time of day: sky, light, slider
+│   ├── PaperToss.jsx        # The paper ball and the bin
+│   ├── apps.js              # The list of icons and their addresses
+│   ├── Icons.jsx            # Hand-drawn SVG icons
+│   ├── AppContent.jsx       # What each window shows
+│   ├── demos.jsx            # Project demos
+│   ├── Dock.jsx, Search.jsx, Phone.jsx, ResumeSheet.jsx
+├── Site.jsx                 # The room, the desktop, and the hand-over between them
+├── room/
+│   ├── Room.jsx             # The page: buttons, tags, score, addresses
+│   ├── Notebook.jsx         # Contents and the floor plan
+│   ├── papers.jsx           # Letter, cards, certificate, printout, postcard
+│   ├── places.js            # What each thing is called and its address
+│   ├── world.js             # Camera, walking, clicks and keys, the frame loop
+│   ├── house.js             # The room, its objects and how each one moves
+│   ├── bounce.js, surface.js # Bounced light, materials, colour
+│   ├── outside.js           # Hills, fort, trees, sky, birds and fireflies
+│   ├── assets.js            # Loads the models and textures in public/room
+│   ├── cat.js, character.js, paths.js, archery.js, sound.js
+├── components/              # Studio, and the sections of the simple view
 │   ├── Nav.jsx              # Sticky navigation, active section, phone menu
-│   ├── Hero.jsx             # Intro and the terrain figure
-│   ├── TerrainSpecimen.jsx  # three.js scene, sweep timeline, pointer input
+│   ├── Hero.jsx             # Intro and the studio
+│   ├── Studio.jsx           # Camera, shadows and pointer input for the studio
 │   ├── Work.jsx             # Lead project, project rows, figures
 │   ├── Experience.jsx       # Experience and recognition
 │   ├── About.jsx            # Bio, education, toolkit
 │   └── Contact.jsx          # Contact band and footer
-├── lib/terrain.js           # Height field, patch features, GLSL shaders
+├── lib/studio.js            # The room, its objects and lights
+├── lib/terrain.js           # Generated ground for the SABER demo
 ├── hooks/useActiveSection.js
-├── pages/                   # Home.jsx, CaseStudy.jsx
+├── pages/                   # Simple view (Home, CaseStudy), PrintResume
 ├── data/portfolioData.js    # All content
 ├── App.jsx                  # Routes and redirects from the old pages
-└── index.css                # Tokens, base styles, scan line, entrance
+└── index.css                # Tokens, base styles, accent line, entrance
 ```
+
+`scripts/reflections.html` makes the picture that metal and glass in the room reflect. It only needs running again if that light changes.
 
 ## Deployment
 
