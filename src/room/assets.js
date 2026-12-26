@@ -102,6 +102,9 @@ export async function loadAssets(onProgress) {
           o.material = new THREE.MeshStandardMaterial({ name: called, color, map, normalMap, roughness, roughnessMap, metalness, metalnessMap, side });
         }
         if (o.material.transparent) o.material = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.05, depthWrite: false });
+        if (o.material.name.endsWith("_leaves")) o.material.userData = { cutout: true, thin: [0.75, 1, 0.3, 0.7] };
+        if (o.material.name === "potted_plant_04") o.material.userData = { leaf: 1, thin: [0.75, 1, 0.3, 0.6] };
+        if (o.material.name === "tea_set_01") o.material.userData = { thin: [1, 0.85, 0.7, 0.3] };
         o.castShadow = !o.material.transparent;
         o.receiveShadow = true;
       });

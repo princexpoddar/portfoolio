@@ -18,7 +18,7 @@ You see it through your own eyes. Drag to look, walk with W A S D or click the f
 - The alarm clock runs on Gwalior time, and so do the sun, the sky and the light in the room. The slider at the window or the clock moves them.
 - The record player, the lamps, the fire and the cat are there to be played with.
 
-Bounced light is baked in the browser with three's `LightProbeGrid` whenever the light changes. Every sound is made with Web Audio, so there are no audio files. Sound starts after the first click, and the button at the top mutes it.
+Bounced light is baked in the browser with three's `LightProbeGrid` whenever the light changes. `src/room/effects.js` adds the shade in corners, the reflection in the floor, shadows that soften with distance, light through the curtains and leaves, and noise in every surface. If a computer can't keep up, the room is drawn at a lower resolution first, then without the shade and reflection. Every sound is made with Web Audio, so there are no audio files. Sound starts after the first click, and the button at the top mutes it.
 
 Furniture models and surface textures are CC0, listed in [public/room/CREDITS.md](public/room/CREDITS.md). The rest is modelled in code. The live site loads those files from jsDelivr's copy of this repo, with its own copy as the backup. After changing anything in `public/room`, push it and update the commit in `MIRROR` in `src/room/assets.js`.
 

@@ -4,6 +4,7 @@ import { createArchery } from "./archery";
 import { createBounce } from "./bounce";
 import { buildCat } from "./cat";
 import { buildCharacter } from "./character";
+import { createEffects } from "./effects";
 import { HX, HZ, buildHouse } from "./house";
 import { buildOutside } from "./outside";
 import { createFloor } from "./paths";
@@ -59,9 +60,12 @@ export function createWorld(wrap, { assets, sound, on, calm }) {
 
   scene.environment = assets.reflections;
   scene.environmentIntensity = 0.2;
-  shareShader(scene, kit);
+  const effects = createEffects(renderer, small);
+  shareShader(scene, kit, effects);
+  effects.occluder(cat.body);
+  effects.quickOccluder(cat.body);
 
-  const bounce = createBounce(renderer, house, small);
+  const bounce = createBounce(renderer, house, small, effects);
   scene.add(bounce.light);
   let bakeIn = -1;
   const bake = () => {
@@ -522,10 +526,12 @@ export function createWorld(wrap, { assets, sound, on, calm }) {
     // Too slow for this machine: draw fewer pixels.
     count += 1;
     slow = slow * 0.96 + gap * 0.04;
-    if (count > 90 && slow > 0.03 && ratio > 0.8 && document.hasFocus()) {
-      ratio = Math.max(0.75, ratio - 0.35);
-      renderer.setPixelRatio(ratio);
-      resize();
+    if (count > 90 && slow > 0.03 && document.hasFocus()) {
+      if (ratio > 0.8) {
+        ratio = Math.max(0.75, ratio - 0.35);
+        renderer.setPixelRatio(ratio);
+        resize();
+      } else effects.turnOff();
       count = 0;
     }
 
@@ -578,6 +584,7 @@ export function createWorld(wrap, { assets, sound, on, calm }) {
 
     if (bakeIn >= 0 && (bakeIn -= dt) <= 0) bake();
     renderer.toneMappingExposure = 2.45 - sky.light.night * 1.2;
+    effects.render(scene, camera, inside);
     renderer.clear();
     renderer.render(outside.scene, camera);
     renderer.clearDepth();
@@ -594,6 +601,7 @@ export function createWorld(wrap, { assets, sound, on, calm }) {
     const h = wrap.clientHeight;
     if (!w || !h) return;
     renderer.setSize(w, h, false);
+    effects.resize();
     camera.aspect = w / h;
     // Far enough back for the whole room, whichever way the screen is turned.
     const half = Math.tan(THREE.MathUtils.degToRad(15));
@@ -692,6 +700,7 @@ export function createWorld(wrap, { assets, sound, on, calm }) {
       window.removeEventListener("blur", onBlur);
       cat.dispose();
       bounce.dispose();
+      effects.dispose();
       kit.dispose();
       renderer.dispose();
       canvas.remove();

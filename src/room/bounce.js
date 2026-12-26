@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { LightProbeGrid } from "three/examples/jsm/lighting/LightProbeGrid.js";
+import { HX, HZ } from "./house";
 
 // Light bouncing around the room, measured at a grid of points. To keep that quick it's worked out on
 // one plain copy of the room, coloured by the average of each surface, and never on the room itself.
@@ -23,7 +24,7 @@ function averageColor(material) {
   return c;
 }
 
-function plainCopy(root, skip) {
+function plainCopy(root, skip, leftOut) {
   const [position, normal, color, order] = [[], [], [], []];
   const v = new THREE.Vector3();
   const size = new THREE.Vector3();
@@ -32,8 +33,12 @@ function plainCopy(root, skip) {
   const visit = (o) => {
     if (skip.has(o)) return;
     o.children.forEach(visit);
-    if (!o.isMesh || o.isInstancedMesh || !o.material.isMeshStandardMaterial || o.material.transparent) return;
-    if (Math.max(...box.setFromObject(o).getSize(size).toArray()) < 0.18) return;
+    if (!o.isMesh || !o.material.isMeshStandardMaterial || o.material.transparent) return;
+    const across = Math.max(...box.setFromObject(o).getSize(size).toArray());
+    if (o.isInstancedMesh || across < 0.18) {
+      if (across > 0.06) leftOut(o);
+      return;
+    }
     const { attributes, index } = o.geometry;
     const c = averageColor(o.material);
     turn.getNormalMatrix(o.matrixWorld);
@@ -62,7 +67,7 @@ function plainCopy(root, skip) {
   return m;
 }
 
-export function createBounce(renderer, house, small) {
+export function createBounce(renderer, house, small, effects) {
   const gl = renderer.getContext();
   const measured = Boolean(gl.getExtension("EXT_color_buffer_float"));
   const daylight = new THREE.Color();
@@ -83,9 +88,15 @@ export function createBounce(renderer, house, small) {
   grid.position.set(0, 1.5, 0);
   grid._ensureTextures();
   if (!gl.getExtension("OES_texture_float_linear")) grid.texture.type = THREE.HalfFloatType;
-  const model = plainCopy(house.root, new Set(house.small));
+  const model = plainCopy(house.root, new Set(house.small), effects.quickOccluder);
   const stage = new THREE.Scene();
-  stage.add(model);
+  // Ground around the house, or the floor would reflect sky where it meets the walls
+  const ground = new THREE.RingGeometry(1, 6, 4, 1, Math.PI / 4).scale(HX * Math.SQRT2, HZ * Math.SQRT2, 1).rotateX(-Math.PI / 2);
+  ground.setAttribute("color", new THREE.Float32BufferAttribute(new Array(ground.attributes.position.count * 3).fill(0.12), 3));
+  const around = new THREE.Mesh(ground, model.material);
+  around.position.y = 0.003;
+  // Between bakes it stands in the room itself, seen only in the floor.
+  for (const o of [grid, ...house.lights]) effects.lightsReflection(o);
 
   return {
     light: grid,
@@ -95,22 +106,27 @@ export function createBounce(renderer, house, small) {
       // A little warmth, as if from the ground outside
       daylight.r *= 1.1 - night * 0.1;
       daylight.b *= 0.9 + night * 0.1;
+      effects.setSky(daylight, 1.1 - night * 0.7);
       stage.background = daylight.multiplyScalar(5.8 - night * 5.3);
       // The lights step over to the copy and back.
       const home = grid.parent;
       const letGo = house.settle();
       const homes = house.lights.map((l) => l.parent);
-      stage.add(grid, ...house.lights);
+      model.layers.set(0);
+      stage.add(model, grid, ...house.lights);
       house.shadows();
       grid.bake(renderer, stage, { cubemapSize: 8, near: 0.05, far: 40, bounces: small ? 1 : 2 });
       house.lights.forEach((l, i) => homes[i].add(l));
-      home.add(grid);
+      home.add(grid, model, around);
+      effects.reflected(model, around);
+      effects.quickOccluder(model);
       letGo();
       house.shadows();
     },
     dispose: () => {
       grid.dispose?.();
       model.geometry.dispose();
+      ground.dispose();
       model.material.dispose();
     },
   };

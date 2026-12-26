@@ -86,7 +86,7 @@ export function buildHouse(kit, { models, textures }) {
     const m = keep(new THREE.MeshBasicMaterial({ map: softTex, color: "#1a0f08", transparent: true, opacity: o, depthWrite: false }));
     return m;
   };
-  const [soft, hard] = [shadeMat(0.42), shadeMat(0.62)];
+  const [soft, hard] = [shadeMat(0.26), shadeMat(0.42)];
   const under = (x, z, w, d, turn = 0, material = soft, y = 0.004, parent = root) => {
     const m = add(parent, new THREE.PlaneGeometry(w * 1.45, d * 1.45), material, x, y, z);
     m.rotation.set(-QUARTER, 0, turn);
@@ -105,6 +105,7 @@ export function buildHouse(kit, { models, textures }) {
       normalScale: new THREE.Vector2(0.8, 0.8),
       color: "#ffe9d2",
       roughness: 1.5, // the map runs glossy, and lamps would leave white spots on it
+      userData: { floor: 1, grain: [0.16, 0.35, 0.03, 1] },
     })
   );
   const parquet = add(still, drape(new THREE.BoxGeometry(HX * 2, 0.06, HZ * 2), 2.3), floorMat, 0, -0.03, 0);
@@ -282,7 +283,7 @@ export function buildHouse(kit, { models, textures }) {
     const g = keep(new THREE.PlaneGeometry(0.62, 2.78, 84, 14));
     const uv = g.attributes.uv;
     for (let k = 0; k < uv.count; k++) uv.setXY(k, uv.getX(k) * 2.2, uv.getY(k) * 4.6);
-    add(root, g, S.linen("#fff3e0", { side: THREE.DoubleSide }), x, 1.45, -HZ + 0.15);
+    add(root, g, S.linen("#fff3e0", { side: THREE.DoubleSide, userData: { thin: [1, 0.86, 0.66, 0.75] } }), x, 1.45, -HZ + 0.15);
     for (let k = 0; k < 9; k++) {
       const ring = add(still, new THREE.TorusGeometry(0.021, 0.0035, 6, 16), S.brass, x - 0.26 + k * 0.065, 2.852, -HZ + 0.13);
       ring.rotation.y = QUARTER;
@@ -596,7 +597,7 @@ export function buildHouse(kit, { models, textures }) {
   }
   tube(tripod, 0.045, 0.045, 0.05, S.brass, 0, 1.34, 0);
   tube(tripod, 0.01, 0.01, 0.14, S.brass, 0, 1.38, 0, 12);
-  const shade = S.linen("#fff0d6", { side: THREE.DoubleSide, emissive: "#ffb062", emissiveIntensity: 0 });
+  const shade = S.linen("#fff0d6", { side: THREE.DoubleSide, emissive: "#ffb062", emissiveIntensity: 0, userData: { thin: [1, 0.8, 0.55, 0.8] } });
   const drum = new THREE.CylinderGeometry(0.2, 0.25, 0.32, 48, 1, true);
   const duv = drum.attributes.uv;
   for (let i = 0; i < duv.count; i++) duv.setXY(i, duv.getX(i) * 5, duv.getY(i) * 1.1);
@@ -1238,7 +1239,7 @@ export function buildHouse(kit, { models, textures }) {
       diamond(x, y, 16, 24, "#e9dcc4");
     }
   });
-  const rugMat = keep(new THREE.MeshStandardMaterial({ map: rugTex, normalMap: textures["wool-normal"].clone(), normalScale: new THREE.Vector2(1.5, 1.5), roughness: 1 }));
+  const rugMat = keep(new THREE.MeshStandardMaterial({ map: rugTex, normalMap: textures["wool-normal"].clone(), normalScale: new THREE.Vector2(1.5, 1.5), roughness: 1, userData: { grain: [0.12, 0, 0.2, 0] } }));
   keep(rugMat.normalMap).repeat.set(9, 6.4);
   under(RUG[0], RUG[1], RUG[2] * 0.76, RUG[3] * 0.78, 0, hard, 0.002);
   const rug = add(root, new THREE.PlaneGeometry(RUG[2], RUG[3]), rugMat, RUG[0], 0.013, RUG[1]);

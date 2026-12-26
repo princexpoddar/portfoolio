@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { THROUGH, withThrough } from "./effects";
 
 // The cat has its own day: it sleeps by the fire or in the sun, gets up, wanders, sits and looks at you.
 const NAPS = [
@@ -43,7 +44,9 @@ function growFur(body, layers) {
         if (grows < uH || length(fract(cell) - root) > 0.7 * (1.0 - uH * 0.75)) discard;
         diffuseColor.rgb *= 0.82 + 0.26 * uH + (grows - 0.5) * 0.12;
         }`
-      );
+      )
+        .replace("#include <lights_lambert_pars_fragment>", `#include <lights_lambert_pars_fragment>\n${THROUGH}`)
+        .replace("#include <lights_fragment_begin>", `const vec4 thin = vec4(1.0, 0.62, 0.38, 0.6);\n${withThrough(THREE.ShaderChunk.lights_fragment_begin, "thin")}`);
     };
     m.customProgramCacheKey = () => "fur";
     if (i === 0) {
@@ -173,6 +176,7 @@ export function buildCat({ scene: model, animations }, floor, { calm, layers = L
 
   return {
     root,
+    body,
     at: me,
     update,
     dispose: () => {
