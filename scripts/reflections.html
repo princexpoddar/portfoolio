@@ -1,0 +1,42 @@
+<!doctype html>
+<!-- Makes public/room/textures/reflections.png, what metal and glass in the room reflect.
+     Working it out in the visitor's browser cost over a second on the first visit.
+     With `npm run dev` running, open /scripts/reflections.html and save the picture. -->
+<title>Room reflections</title>
+<canvas></canvas>
+<script type="module">
+  import * as THREE from "three";
+
+  const renderer = new THREE.WebGLRenderer();
+  const scene = new THREE.Scene();
+  scene.add(
+    new THREE.Mesh(
+      new THREE.SphereGeometry(10, 48, 32),
+      new THREE.ShaderMaterial({
+        side: THREE.BackSide,
+        vertexShader: "varying vec3 vP; void main() { vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
+        // A pale ceiling, a brown floor, and a window glowing on two sides
+        fragmentShader: `varying vec3 vP;
+          float glow(vec3 n, vec3 at) { return pow(max(0.0, dot(n, normalize(at))), 7.0); }
+          void main() {
+            vec3 n = normalize(vP);
+            vec3 c = mix(vec3(0.16, 0.1, 0.06), vec3(0.62, 0.58, 0.52), smoothstep(-0.35, 0.3, n.y));
+            c += vec3(1.0, 0.97, 0.9) * (glow(n, vec3(0.35, 0.3, -1.0)) * 2.6 + glow(n, vec3(-1.0, 0.32, 0.0)) * 1.8);
+            gl_FragColor = vec4(c, 1.0);
+          }`,
+      })
+    )
+  );
+  const target = new THREE.PMREMGenerator(renderer).fromScene(scene, 0, 0.1, 100, { size: 64 });
+  const { width, height } = target;
+  const half = new Uint16Array(width * height * 4);
+  renderer.readRenderTargetPixels(target, 0, 0, width, height, half);
+
+  // Brightness goes up to 4, stored as a square root to keep the dark end smooth. world.js undoes this.
+  const canvas = document.querySelector("canvas");
+  Object.assign(canvas, { width, height });
+  const pixels = new ImageData(width, height);
+  for (let i = 0; i < half.length; i++) pixels.data[i] = i % 4 === 3 ? 255 : Math.round(Math.sqrt(THREE.DataUtils.fromHalfFloat(half[i]) / 4) * 255);
+  canvas.getContext("2d").putImageData(pixels, 0, 0);
+  document.title = "Ready to save";
+</script>
