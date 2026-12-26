@@ -25,7 +25,7 @@ function NotFound() {
   return (
     <main id="main" className="mx-auto flex min-h-[60vh] max-w-[1120px] flex-col justify-center gap-6 px-6 py-24 sm:px-8 lg:px-12">
       <h1 className="font-display text-5xl font-normal leading-[1.1] tracking-[-0.02em]">That project isn’t here</h1>
-      <Link to="/#work" className="self-start border-b border-ink pb-1 text-[15px] font-medium">
+      <Link to="/simple#work" className="self-start border-b border-ink pb-1 text-[15px] font-medium">
         See all work
       </Link>
     </main>
@@ -60,7 +60,7 @@ export default function CaseStudy() {
       <Nav />
       <main id="main" className="mx-auto max-w-[1120px] px-6 pb-24 pt-10 sm:px-8 lg:px-12">
         <div className="flex justify-between text-sm leading-5">
-          <Link to="/#work" className="text-ink-2 transition-colors duration-150 hover:text-ink">
+          <Link to="/simple#work" className="text-ink-2 transition-colors duration-150 hover:text-ink">
             All work
           </Link>
           <span className="figure text-ink-3">
@@ -120,7 +120,7 @@ export default function CaseStudy() {
         </div>
 
         <Link
-          to={`/work/${next.id}`}
+          to={`/simple/work/${next.id}`}
           className="group relative mt-16 flex items-baseline justify-between gap-6 border-b border-line-strong py-6"
         >
           <span className="text-sm text-ink-3">Next project</span>

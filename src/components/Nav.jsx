@@ -18,7 +18,7 @@ function SectionLink({ id, label, onHome, className, children, onClick }) {
     );
   }
   return (
-    <Link to={`/#${id}`} className={className} onClick={onClick}>
+    <Link to={`/simple#${id}`} className={className} onClick={onClick}>
       {children ?? label}
     </Link>
   );
@@ -28,7 +28,7 @@ export function Nav({ active = null }) {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const { pathname } = useLocation();
-  const onHome = pathname === "/";
+  const onHome = pathname === "/simple";
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -53,7 +53,7 @@ export function Nav({ active = null }) {
       }`}
     >
       <div className="mx-auto flex h-16 max-w-[1280px] items-center justify-between px-6 sm:px-8 lg:px-12">
-        <Link to="/" className="text-base font-medium text-ink" onClick={close}>
+        <Link to="/simple" className="text-base font-medium text-ink" onClick={close}>
           {person.name}
         </Link>
 
@@ -74,6 +74,12 @@ export function Nav({ active = null }) {
         </nav>
 
         <div className="flex items-center gap-2">
+          <Link
+            to="/"
+            className="inline-flex h-9 items-center rounded-lg px-3 text-sm text-ink-2 transition-colors duration-150 hover:text-ink"
+          >
+            3D room
+          </Link>
           <a
             href={`mailto:${person.email}`}
             className="hidden h-9 items-center rounded-lg bg-ink px-4 text-sm font-medium text-paper transition-colors duration-150 hover:bg-ink/85 sm:inline-flex"

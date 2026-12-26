@@ -40,7 +40,7 @@ function LeadProject({ project }) {
         <p className="text-lg leading-7 text-ink">{project.subtitle}</p>
         <p className="max-w-[36rem] text-base leading-6 text-ink-2">{project.summary}</p>
         <div className="mt-2 flex flex-wrap gap-x-6 gap-y-2 text-[15px] font-medium">
-          <Link to={`/work/${project.id}`} className="group relative pb-1 text-ink">
+          <Link to={`/simple/work/${project.id}`} className="group relative pb-1 text-ink">
             Read the case study
             <span className="absolute inset-x-0 -bottom-px h-px bg-ink" />
             <span className="scanline" />
@@ -62,7 +62,7 @@ function ProjectRow({ project }) {
   return (
     <li>
       <Link
-        to={`/work/${project.id}`}
+        to={`/simple/work/${project.id}`}
         className="group relative grid gap-2 border-b border-line-strong py-7 md:grid-cols-[64px_minmax(0,3fr)_minmax(0,4fr)_minmax(0,2fr)] md:items-baseline md:gap-8"
       >
         <span className="figure text-sm text-ink-3">{project.year}</span>
