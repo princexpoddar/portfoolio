@@ -1,9 +1,11 @@
 import { lazy, Suspense } from "react";
 import { person } from "../data/portfolioData";
+import { skyAt } from "../desktop/daylight";
 
 // three.js loads in its own chunk, so the text paints before the 3D code arrives.
-const TerrainSpecimen = lazy(() => import("./TerrainSpecimen"));
-const SPECIMEN_SIZE = "aspect-[10/9] w-full sm:aspect-[4/3] lg:aspect-auto lg:h-[min(64vh,600px)] lg:min-h-[420px]";
+const Studio = lazy(() => import("./Studio"));
+const { light } = skyAt(9.5);
+const STUDIO_SIZE = "aspect-[10/9] w-full sm:aspect-[4/3] lg:aspect-auto lg:h-[min(64vh,600px)] lg:min-h-[420px]";
 
 export function Hero() {
   return (
@@ -42,17 +44,10 @@ export function Hero() {
         </div>
       </div>
 
-      <figure
-        className="m-0 flex flex-col items-center gap-4"
-        aria-label="A 3D block of terrain shown through four satellite sensors: optical, SAR, multispectral and ViT patch tokens"
-      >
-        <Suspense fallback={<div className={SPECIMEN_SIZE} />}>
-          <TerrainSpecimen className={SPECIMEN_SIZE} />
+      <figure className="m-0" aria-label="A 3D model of a small sunlit studio with a desk, bookcase, armchair and sleeping cat">
+        <Suspense fallback={<div className={STUDIO_SIZE} />}>
+          <Studio light={light} className={STUDIO_SIZE} />
         </Suspense>
-        <figcaption className="max-w-[30rem] text-center text-sm leading-5 text-ink-3">
-          One piece of ground, four sensors. SABER finds the same place across all of them, at 91.4% mAP@5 and 28.5 ms
-          per query.
-        </figcaption>
       </figure>
     </section>
   );

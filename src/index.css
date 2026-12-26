@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* Survey sheet: cool map paper, ink type, one orange mark. */
+/* Cool paper, ink type, one orange mark. */
 @theme {
   --font-sans: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-display: "Newsreader", Georgia, "Times New Roman", serif;
@@ -75,7 +75,7 @@
     font-variant-numeric: tabular-nums;
   }
 
-  /* The scan line: the site's one signature, drawn under a hovered row or link. */
+  /* A thin orange line: the site's one signature, drawn under a hovered row or link. */
   .scanline {
     position: absolute;
     left: 0;
@@ -114,5 +114,93 @@
     .scanline {
       transition: none;
     }
+  }
+}
+
+/* After sunset the desktop swaps its paper for night. Same roles, dark values. */
+:root {
+  --edge: rgb(20 24 28 / 0.2);
+  --thumb: rgb(20 24 28 / 0.28);
+  --cast: 0px;
+}
+:root[data-night] {
+  color-scheme: dark;
+  --color-paper: #141b24;
+  --color-sheet: #1b232d;
+  --color-raised: #2a3541;
+  --color-ink: #f0f3f5;
+  --color-ink-2: #c0cad3;
+  --color-ink-3: #a1adb9;
+  --color-line: rgb(214 228 240 / 0.12);
+  --color-line-strong: rgb(214 228 240 / 0.18);
+  --color-orange: #ff7346;
+  --color-orange-ink: #ff8f69;
+  --edge: rgb(214 228 240 / 0.22);
+  --thumb: rgb(214 228 240 / 0.3);
+}
+
+/* Labels that sit straight on the sky. */
+:root[data-night] .on-sky {
+  text-shadow: 0 1px 3px rgb(6 10 16 / 0.65);
+}
+
+.day-slider {
+  appearance: none;
+  height: 28px;
+  background: transparent;
+  cursor: pointer;
+}
+.day-slider::-webkit-slider-runnable-track {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--day);
+  box-shadow: 0 0 0 1px var(--edge);
+}
+.day-slider::-moz-range-track {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--day);
+  box-shadow: 0 0 0 1px var(--edge);
+}
+.day-slider::-webkit-slider-thumb {
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  margin-top: -8px;
+  border: 5px solid var(--color-ink);
+  border-radius: 50%;
+  background: var(--color-orange);
+}
+.day-slider::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 24px;
+  height: 24px;
+  border: 5px solid var(--color-ink);
+  border-radius: 50%;
+  background: var(--color-orange);
+}
+
+/* The room's archery score: pops up over the target and drifts away. */
+.shot-score {
+  animation: shot-score 1300ms var(--ease-out) both;
+}
+@keyframes shot-score {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 16px) scale(0.8);
+  }
+  15%,
+  60% {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -20px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shot-score {
+    animation-timing-function: step-end;
   }
 }
